@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tierra del Canto Eventos — Cotiza o aparta tu fecha</title>
+<meta name="description" content="Servicio de meseros para tus eventos. Mira eventos realizados, revisa días disponibles, cotiza con nosotros o aparta tu fecha.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:sans-serif;color:#222;background:#111;padding:14px}
+.contenido{max-width:640px;margin:auto}
+.tarjeta{background:rgba(255,255,255,.96);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.tarjeta h3{margin:0 0 4px;font-size:17px}
+h2{font-size:17px;margin:18px 0 10px;color:#f5c542;text-shadow:0 1px 4px #000}
+.dato{font-size:14px;color:#555;margin:2px 0}
+.total{font-weight:bold;color:#7a1f1f}
+label{display:block;font-size:13px;font-weight:bold;margin:10px 0 4px;color:#444}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:16px;background:#fff}
+button.btn{width:100%;padding:13px;border:0;border-radius:10px;background:#7a1f1f;color:#fff;font-size:16px;font-weight:bold;margin-top:14px}
+button.btn-cliente{background:#b8860b}
+button.chico{padding:8px 10px;border:0;border-radius:8px;background:#efe7da;font-size:13px;font-weight:bold}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.oculto{display:none}
+.servicio{border-top:1px solid #eee;padding:10px 0}.servicio:first-of-type{border-top:0}.servicio h3{margin:0 0 2px}
+.galeria{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.galeria .item{background:rgba(255,255,255,.96);border-radius:12px;padding:8px}
+.galeria img,.galeria video{width:100%;height:150px;object-fit:cover;border-radius:8px;background:#000;display:block}
+.galeria .titulo{font-weight:bold;font-size:14px;margin-top:6px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal .dia{padding:10px 0;border-radius:9px;background:#f4f1ea;font-weight:bold;border:2px solid transparent;cursor:pointer}
+.cal .dia.ocupado{background:#c0392b;color:#fff;text-decoration:line-through;cursor:default}
+.cal .dia.pasado{opacity:.35;cursor:default}
+.cal .dia.elegido{border-color:#7a1f1f;background:#f5c542}
+.cal .cab{font-size:12px;color:#666;font-weight:bold;padding:4px 0}
+.etiqueta{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:bold}
+.pie{text-align:center;color:#ccc;font-size:13px;padding:10px 0 24px}
+</style>
+</head>
+<body>
+<div class="contenido">
+  <div class="tarjeta" style="text-align:center">
+    <h3 style="font-size:22px">🎶 Tierra del Canto Eventos</h3>
+    <p class="dato"><b>Servicio de meseros para tus eventos.</b> Mira nuestros eventos, revisa los días disponibles y cotiza o aparta tu fecha.</p>
+    <p class="dato" id="cliente-estado">Cargando fotos y disponibilidad…</p>
+  </div>
+  <h2>🧑‍🍳 Servicios</h2>
+  <div class="tarjeta" id="cliente-servicios"></div>
+  <h2>🎉 Promociones</h2>
+  <div id="cliente-promos"></div>
+  <h2>📸 Eventos realizados</h2>
+  <div id="cliente-galeria"></div>
+  <h2>📅 Días disponibles</h2>
+  <div class="tarjeta">
+    <div class="acciones" style="justify-content:space-between;margin:0 0 8px">
+      <button class="chico" onclick="clienteMes(-1)">◀ Mes anterior</button>
+      <b id="cliente-mes-titulo"></b>
+      <button class="chico" onclick="clienteMes(1)">Mes siguiente ▶</button>
+    </div>
+    <div class="cal" id="cliente-calendario"></div>
+    <p class="dato" style="margin-top:8px"><span class="etiqueta" style="background:#c0392b;color:#fff">Rojo</span> día ocupado · Toca un día libre para elegirlo para apartar.</p>
+    <p class="dato" id="cliente-fecha-elegida"></p>
+  </div>
+  <div class="tarjeta">
+    <h3>¿Qué quieres hacer?</h3>
+    <button class="btn btn-cliente" onclick="clienteFormulario('cotizacion')">💬 Cotiza con nosotros</button>
+    <p class="dato">Si todavía no estás seguro de apartar. Te cotizamos sin compromiso y no se aparta el día.</p>
+    <button class="btn" onclick="clienteFormulario('apartado')">📅 Apartar fecha</button>
+    <p class="dato">Si ya estás seguro. Tu solicitud queda pendiente hasta que te confirmemos.</p>
+  </div>
+  <div class="tarjeta oculto" id="cliente-form">
+    <h3 id="cliente-form-titulo"></h3>
+    <label>Tu nombre</label><input id="cl-nombre" placeholder="Nombre y apellido" autocomplete="name">
+    <label>Tu teléfono (WhatsApp)</label><input id="cl-telefono" type="tel" inputmode="tel" placeholder="Ej. 951 123 4567" autocomplete="tel">
+    <label id="cl-fecha-label">Fecha</label><input id="cl-fecha" type="date">
+    <label>Tipo de evento</label>
+    <select id="cl-tipo"><option>Boda</option><option>XV años</option><option>Bautizo</option><option>Cumpleaños</option><option>Evento empresarial</option><option>Otro evento social</option></select>
+    <label>Lugar del evento</label><input id="cl-lugar" placeholder="Salón / pueblo / ciudad">
+    <div id="cl-extra-cotizacion">
+      <label>¿Cuántos meseros calculas?</label><input id="cl-meseros" type="number" inputmode="numeric" placeholder="Ej. 6">
+      <label>¿Cuántos invitados calculas?</label><input id="cl-invitados" type="number" inputmode="numeric" placeholder="Ej. 150">
+      <label>Mensaje</label><textarea id="cl-mensaje" rows="3" placeholder="Cuéntanos de tu evento"></textarea>
+    </div>
+    <button class="btn" id="cl-enviar" onclick="enviarSolicitudCliente()">Enviar solicitud</button>
+    <p class="dato" id="cl-resultado"></p>
+  </div>
+  <p class="pie">Tierra del Canto Eventos · Servicio de meseros</p>
+</div>
+<script>
+/* Página SOLO de clientes. Lee lo público y manda solicitudes.
+   No trae login, ni datos privados, ni claves privadas. */
+var DB='https://tierra-del-canto-eventos-default-rtdb.firebaseio.com';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function hoyISO(){var h=new Date();return h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0');}
+function fechaBonita(f){if(!f)return'';var p=f.split('-');var meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];return Number(p[2])+' de '+meses[Number(p[1])-1]+' de '+p[0];}
+/*PURE-CLIENTE-INICIO*/
+function validarSolicitudCliente(tipo,sol,ocupados,hoy){
+  if(!sol||!String(sol.nombre||'').trim())return'Pon tu nombre';
+  if(String(sol.telefono||'').replace(/\D/g,'').length<7)return'Pon tu teléfono de WhatsApp';
+  if(!sol.fecha)return tipo==='apartado'?'Elige la fecha en el calendario':'Pon la fecha tentativa';
+  if(hoy&&sol.fecha<hoy)return'Esa fecha ya pasó, elige otra';
+  if(tipo==='apartado'&&(ocupados||[]).indexOf(sol.fecha)>=0)return'Ese día ya está ocupado, elige otro';
+  return'';
+}
+/*PURE-CLIENTE-FIN*/
+var clientePublico=null,clienteTipo='cotizacion',clienteFechaElegida='';
+var clienteMesVisible=(function(){var h=new Date();return{anio:h.getFullYear(),mes:h.getMonth()};})();
+function cargarPublico(){
+  fetch(DB+'/publico-tierra-del-canto.json')
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(function(pub){
+      clientePublico=pub||{servicios:[],promos:[],galeria:[],ocupados:[]};
+      document.getElementById('cliente-estado').textContent=pub?'':'Todavía no hay disponibilidad publicada.';
+      pintarCliente();
+    })
+    .catch(function(){
+      clientePublico={servicios:[],promos:[],galeria:[],ocupados:[]};
+      document.getElementById('cliente-estado').textContent='No se pudo cargar la disponibilidad. Checa tu internet y recarga la página.';
+      pintarCliente();
+    });
+}
+function pintarCliente(){
+  var pub=clientePublico||{servicios:[],promos:[],galeria:[],ocupados:[]};
+  document.getElementById('cliente-servicios').innerHTML=(pub.servicios||[]).length
+    ?pub.servicios.map(function(x){return'<div class="servicio"><h3>🧑‍🍳 '+esc(x.nombre)+'</h3>'+(x.descripcion?'<p class="dato">'+esc(x.descripcion)+'</p>':'')+'</div>';}).join('')
+    :'<p class="dato">Servicio de meseros para eventos sociales.</p>';
+  document.getElementById('cliente-promos').innerHTML=(pub.promos||[]).length
+    ?pub.promos.map(function(x){return'<div class="tarjeta"><h3>🎉 '+esc(x.titulo)+'</h3>'+(x.desc?'<p class="dato">'+esc(x.desc)+'</p>':'')+(x.precio?'<p class="dato"><span class="total">'+esc(x.precio)+'</span></p>':'')+'</div>';}).join('')
+    :'<div class="tarjeta"><p class="dato">Pregunta por nuestras promociones al cotizar.</p></div>';
+  var gal=pub.galeria||[];
+  document.getElementById('cliente-galeria').innerHTML=gal.length
+    ?'<div class="galeria">'+gal.map(function(g){
+        var media=g.tipo==='video'?'<video src="'+esc(g.media)+'" controls preload="metadata" playsinline></video>'
+          :'<img src="'+esc(g.media)+'" alt="'+esc(g.titulo||'Evento realizado')+'" loading="lazy">';
+        return'<div class="item">'+media+'<div class="titulo">'+esc(g.titulo||'Evento realizado')+'</div>'+(g.descripcion?'<p class="dato">'+esc(g.descripcion)+'</p>':'')+'</div>';
+      }).join('')+'</div>'
+    :'<div class="tarjeta"><p class="dato">Pronto subiremos fotos de nuestros eventos realizados 📸</p></div>';
+  pintarCalendarioCliente();
+}
+function clienteMes(delta){
+  clienteMesVisible.mes+=delta;
+  if(clienteMesVisible.mes<0){clienteMesVisible.mes=11;clienteMesVisible.anio--;}
+  if(clienteMesVisible.mes>11){clienteMesVisible.mes=0;clienteMesVisible.anio++;}
+  pintarCalendarioCliente();
+}
+function pintarCalendarioCliente(){
+  var pub=clientePublico||{ocupados:[]};
+  var ocupados=pub.ocupados||[];
+  var meses=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  document.getElementById('cliente-mes-titulo').textContent=meses[clienteMesVisible.mes]+' '+clienteMesVisible.anio;
+  var primero=new Date(clienteMesVisible.anio,clienteMesVisible.mes,1);
+  var dias=new Date(clienteMesVisible.anio,clienteMesVisible.mes+1,0).getDate();
+  var html=['D','L','M','M','J','V','S'].map(function(x){return'<div class="cab">'+x+'</div>';}).join('');
+  for(var i=0;i<primero.getDay();i++)html+='<div></div>';
+  for(var d=1;d<=dias;d++){
+    var f=clienteMesVisible.anio+'-'+String(clienteMesVisible.mes+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    var ocupado=ocupados.indexOf(f)>=0,pasado=f<hoyISO();
+    var clase='dia'+(ocupado?' ocupado':'')+(pasado?' pasado':'')+(f===clienteFechaElegida?' elegido':'');
+    html+='<div class="'+clase+'" '+(ocupado||pasado?'':'onclick="elegirFechaCliente(\''+f+'\')"')+'>'+d+'</div>';
+  }
+  document.getElementById('cliente-calendario').innerHTML=html;
+  document.getElementById('cliente-fecha-elegida').textContent=clienteFechaElegida
+    ?'Fecha elegida: '+fechaBonita(clienteFechaElegida):'Toca un día libre para elegirlo.';
+}
+function elegirFechaCliente(f){
+  clienteFechaElegida=f;
+  document.getElementById('cl-fecha').value=f;
+  pintarCalendarioCliente();
+}
+function clienteFormulario(tipo){
+  clienteTipo=tipo;
+  document.getElementById('cliente-form').classList.remove('oculto');
+  document.getElementById('cliente-form-titulo').textContent=tipo==='apartado'?'📅 Apartar fecha':'💬 Cotiza con nosotros';
+  document.getElementById('cl-fecha-label').textContent=tipo==='apartado'?'Fecha a apartar (elige en el calendario)':'Fecha tentativa';
+  document.getElementById('cl-extra-cotizacion').classList.toggle('oculto',tipo!=='cotizacion');
+  document.getElementById('cl-enviar').textContent=tipo==='apartado'?'Enviar solicitud de apartado':'Enviar cotización';
+  if(clienteFechaElegida)document.getElementById('cl-fecha').value=clienteFechaElegida;
+  document.getElementById('cl-resultado').textContent='';
+  document.getElementById('cliente-form').scrollIntoView({behavior:'smooth'});
+}
+function enviarSolicitudCliente(){
+  var pub=clientePublico||{ocupados:[]};
+  var sol={
+    tipo:clienteTipo,
+    nombre:document.getElementById('cl-nombre').value.trim(),
+    telefono:document.getElementById('cl-telefono').value.trim(),
+    fecha:document.getElementById('cl-fecha').value,
+    tipoEvento:document.getElementById('cl-tipo').value,
+    lugar:document.getElementById('cl-lugar').value.trim(),
+    meseros:clienteTipo==='cotizacion'?document.getElementById('cl-meseros').value:'',
+    invitados:clienteTipo==='cotizacion'?document.getElementById('cl-invitados').value:'',
+    mensaje:clienteTipo==='cotizacion'?document.getElementById('cl-mensaje').value.trim():'',
+    estado:'pendiente',creada:new Date().toISOString()
+  };
+  var error=validarSolicitudCliente(clienteTipo,sol,pub.ocupados||[],hoyISO());
+  var res=document.getElementById('cl-resultado');
+  if(error){res.textContent='⚠️ '+error;return;}
+  var boton=document.getElementById('cl-enviar');
+  boton.disabled=true;boton.textContent='Enviando…';
+  fetch(DB+'/solicitudes-tierra-del-canto.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sol)})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(function(){
+      boton.disabled=false;boton.textContent=clienteTipo==='apartado'?'Enviar solicitud de apartado':'Enviar cotización';
+      res.textContent=clienteTipo==='apartado'
+        ?'✅ ¡Solicitud enviada! Tu fecha queda pendiente hasta que te confirmemos por WhatsApp.'
+        :'✅ ¡Cotización enviada! Te contactamos por WhatsApp. Recuerda: cotizar no aparta la fecha.';
+    })
+    .catch(function(){
+      boton.disabled=false;boton.textContent=clienteTipo==='apartado'?'Enviar solicitud de apartado':'Enviar cotización';
+      res.textContent='⚠️ No se pudo enviar. Checa tu internet e inténtalo de nuevo.';
+    });
+}
+cargarPublico();
+</script>
+</body>
+</html>
